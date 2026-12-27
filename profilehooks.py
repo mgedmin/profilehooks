@@ -108,9 +108,12 @@ __all__ = ['coverage', 'profile', 'timecall']
 
 def _identify(fn):
     fn = inspect.unwrap(fn)
-    funcname = fn.__name__
-    filename = fn.__code__.co_filename
-    lineno = fn.__code__.co_firstlineno
+    while isinstance(fn, functools.partial):
+        fn = inspect.unwrap(fn.func)
+    funcname = getattr(fn, '__name__', type(fn).__name__)
+    code = getattr(fn, '__code__', None)
+    filename = getattr(code, 'co_filename', '<unknown>')
+    lineno = getattr(code, 'co_firstlineno', 0)
     return (funcname, filename, lineno)
 
 
