@@ -586,6 +586,32 @@ def additional_tests():
     ])
 
 
+class TestIdentifyEdgeCases(TestCase):
+    def test_timecall_partial(self):
+        def sample(x, y):
+            return x + y
+
+        p = functools.partial(sample, 1)
+        self.assertEqual(profilehooks.timecall(p)(2), 3)
+        self.assertIn('sample (', sys.stderr.getvalue())
+
+    def test_timecall_builtin(self):
+        self.assertEqual(profilehooks.timecall(len)([1, 2]), 2)
+        self.assertIn('len (<unknown>:0)', sys.stderr.getvalue())
+
+    def test_profile_partial(self):
+        def sample(x, y):
+            return x + y
+
+        p = functools.partial(sample, 1)
+        self.assertEqual(profilehooks.profile(p, immediate=True)(2), 3)
+        self.assertIn('sample (', sys.stdout.getvalue())
+
+    def test_profile_builtin(self):
+        self.assertEqual(profilehooks.profile(len, immediate=True)([1, 2]), 2)
+        self.assertIn('len (<unknown>:0)', sys.stdout.getvalue())
+
+
 if __name__ == '__main__':
     # Haaack!  We overwrite: __name__ so that tests will not fail
     __name__ = 'test_profilehooks'

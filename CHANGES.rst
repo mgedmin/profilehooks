@@ -8,6 +8,9 @@ Changelog
 
 - Drop support for Python 3.7, 3.8, and 3.9.
 
+- Support profiling and timing reports for partial functions and built-in
+  callables.
+
 
 1.13.0 (2024-10-09)
 -------------------
