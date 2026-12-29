@@ -308,9 +308,11 @@ class FuncProfile(object):
             stats.dump_stats(self.filename)
         if self.stdout:
             funcname, filename, lineno = _identify(self.fn)
-            # sys.stdout may have changed since decoration (e.g. pytest capture).
-            stats.stream = self.stdout if self._stdout_is_fp else sys.stdout
-            print_f = functools.partial(print, file=stats.stream)
+            print_f = print
+            if self._stdout_is_fp:
+                print_f = functools.partial(print, file=self.stdout)
+            else:
+                stats.stream = sys.stdout
 
             print_f("")
             print_f("*** PROFILER RESULTS ***")
@@ -328,8 +330,11 @@ class FuncProfile(object):
 
     def reset_stats(self):
         """Reset accumulated profiler statistics."""
+        # send stats printing to specified stdout if it's file-like
+        stream = self.stdout if self._stdout_is_fp else sys.stdout
+
         # Note: not using self.Profile, since pstats.Stats() fails then
-        self.stats = pstats.Stats(Profile())
+        self.stats = pstats.Stats(Profile(), stream=stream)
         self.ncalls = 0
         self.skipped = 0
 
