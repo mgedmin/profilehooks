@@ -208,6 +208,24 @@ def doctest_FuncSource_no_source_file():
     """
 
 
+class TestProfile(TestCase):
+
+    def test_profile_uses_current_stdout_at_exit(self):
+        @profilehooks.profile
+        def sample_fn():
+            pass
+
+        sample_fn()
+        # pytest closes its capture stream and restores stdout before exit.
+        sys.stdout.close()
+        sys.stdout = StringIO()
+        run_exitfuncs()
+
+        output = sys.stdout.getvalue()
+        self.assertIn('*** PROFILER RESULTS ***', output)
+        self.assertIn('ncalls', output)
+
+
 def doctest_profile():
     """Test for profile.
 

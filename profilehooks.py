@@ -311,6 +311,8 @@ class FuncProfile(object):
             print_f = print
             if self._stdout_is_fp:
                 print_f = functools.partial(print, file=self.stdout)
+            else:
+                stats.stream = sys.stdout
 
             print_f("")
             print_f("*** PROFILER RESULTS ***")
