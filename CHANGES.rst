@@ -4,6 +4,9 @@ Changelog
 1.14.0 (unreleased)
 -------------------
 
+- Fix ``@profile`` writing to a closed output stream at exit when pytest
+  captures stdout.  https://github.com/mgedmin/profilehooks/issues/27.
+
 - Add support for Python 3.14 and 3.15.
 
 - Drop support for Python 3.7, 3.8, and 3.9.
